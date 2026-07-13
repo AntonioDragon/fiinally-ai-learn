@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { api, ApiError } from '@/lib/api';
 import { useMarketData } from '@/hooks/useMarketData';
 import { fmtMoney } from '@/lib/format';
+import { IconTrade } from './ui/Icons';
 import type { Side } from '@/types';
 
 interface Props {
@@ -66,15 +67,16 @@ export function TradeBar({ ticker, onFilled }: Props) {
 
   return (
     <section
-      className="panel flex flex-wrap items-center gap-2 px-3 py-2"
+      className="panel flex flex-wrap items-center gap-2.5 px-3 py-2.5"
       data-testid="trade-bar"
     >
-      <span className="text-xs font-semibold uppercase tracking-wider text-text-muted">
+      <span className="flex items-center gap-1.5 text-2xs font-semibold uppercase tracking-[0.14em] text-text-muted">
+        <IconTrade className="h-3.5 w-3.5 text-accent/80" />
         Trade
       </span>
 
       <input
-        className="input w-28 uppercase"
+        className="input w-28 uppercase tracking-wide"
         placeholder={ticker ?? 'Ticker'}
         value={tickerInput}
         maxLength={8}
@@ -93,7 +95,7 @@ export function TradeBar({ ticker, onFilled }: Props) {
       />
 
       <button
-        className="btn btn-buy"
+        className="btn btn-buy min-w-[64px]"
         disabled={busy}
         data-testid="trade-buy-button"
         onClick={() => submit('buy')}
@@ -101,7 +103,7 @@ export function TradeBar({ ticker, onFilled }: Props) {
         Buy
       </button>
       <button
-        className="btn btn-sell"
+        className="btn btn-sell min-w-[64px]"
         disabled={busy}
         data-testid="trade-sell-button"
         onClick={() => submit('sell')}
@@ -110,14 +112,21 @@ export function TradeBar({ ticker, onFilled }: Props) {
       </button>
 
       {estimate != null && (
-        <span className="tnum text-xs text-text-dim" data-testid="trade-estimate">
+        <span
+          className="tnum chip text-text-muted"
+          data-testid="trade-estimate"
+        >
           ≈ {fmtMoney(estimate)}
         </span>
       )}
 
       {msg && (
         <span
-          className={`text-xs ${msg.kind === 'ok' ? 'text-up' : 'text-down'}`}
+          className={`rounded-md px-2 py-1 text-xs font-medium ${
+            msg.kind === 'ok'
+              ? 'bg-up/10 text-up-soft'
+              : 'bg-down/10 text-down-soft'
+          }`}
           data-testid="trade-message"
         >
           {msg.text}

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { api, ApiError } from '@/lib/api';
 import { fmtMoney } from '@/lib/format';
+import { IconSparkles, IconSend, IconChevron } from './ui/Icons';
 import type { ChatActions, ChatMessage } from '@/types';
 
 interface Props {
@@ -87,9 +88,10 @@ export function ChatPanel({ onActions, collapsed, onToggle }: Props) {
       <button
         onClick={onToggle}
         data-testid="chat-toggle"
-        className="btn btn-submit h-full w-10 shrink-0 rounded-none [writing-mode:vertical-rl]"
+        className="btn btn-submit h-full w-11 shrink-0 flex-col gap-2 rounded-lg [writing-mode:vertical-rl]"
         title="Open AI assistant"
       >
+        <IconSparkles className="h-4 w-4 rotate-90" />
         AI Chat
       </button>
     );
@@ -97,18 +99,23 @@ export function ChatPanel({ onActions, collapsed, onToggle }: Props) {
 
   return (
     <section
-      className="panel flex w-80 shrink-0 flex-col rounded-none border-y-0 border-r-0"
+      className="glass flex w-80 shrink-0 flex-col rounded-lg"
       data-testid="chat-panel"
     >
-      <div className="panel-header flex items-center justify-between">
-        <span className="text-accent">FinAlly Assistant</span>
+      <div className="panel-header">
+        <span className="grid h-5 w-5 place-items-center rounded bg-secondary/25 text-secondary-soft">
+          <IconSparkles className="h-3.5 w-3.5" />
+        </span>
+        <span className="panel-title flex-1 text-transparent [background:linear-gradient(90deg,#f5c542,#4fbdf0)] bg-clip-text">
+          FinAlly Assistant
+        </span>
         <button
           onClick={onToggle}
           data-testid="chat-toggle"
-          className="text-text-dim hover:text-text-primary"
+          className="btn-ghost rounded p-1"
           title="Collapse"
         >
-          ›
+          <IconChevron className="h-4 w-4" />
         </button>
       </div>
 
@@ -122,13 +129,15 @@ export function ChatPanel({ onActions, collapsed, onToggle }: Props) {
             key={m.id}
             data-testid="chat-message"
             data-role={m.role}
-            className={m.role === 'user' ? 'text-right' : 'text-left'}
+            className={`animate-msg-in ${
+              m.role === 'user' ? 'text-right' : 'text-left'
+            }`}
           >
             <div
-              className={`inline-block max-w-[92%] whitespace-pre-wrap rounded-lg px-3 py-2 text-sm ${
+              className={`inline-block max-w-[92%] whitespace-pre-wrap rounded-2xl px-3 py-2 text-sm leading-relaxed shadow-panel ${
                 m.role === 'user'
-                  ? 'bg-primary/20 text-text-primary'
-                  : 'bg-elevated text-text-primary'
+                  ? 'rounded-br-sm bg-primary/20 text-text-primary ring-1 ring-inset ring-primary/25'
+                  : 'rounded-bl-sm bg-elevated/90 text-text-primary ring-1 ring-inset ring-border-muted'
               }`}
             >
               {m.content}
@@ -138,8 +147,8 @@ export function ChatPanel({ onActions, collapsed, onToggle }: Props) {
         ))}
 
         {loading && (
-          <div className="text-left" data-testid="chat-loading">
-            <div className="inline-flex items-center gap-1 rounded-lg bg-elevated px-3 py-2">
+          <div className="animate-msg-in text-left" data-testid="chat-loading">
+            <div className="inline-flex items-center gap-1 rounded-2xl rounded-bl-sm bg-elevated/90 px-3 py-2.5 ring-1 ring-inset ring-border-muted">
               <Dot delay="0ms" />
               <Dot delay="150ms" />
               <Dot delay="300ms" />
@@ -150,7 +159,7 @@ export function ChatPanel({ onActions, collapsed, onToggle }: Props) {
 
       <form
         onSubmit={send}
-        className="flex items-center gap-2 border-t border-border-muted p-2"
+        className="flex items-center gap-2 border-t border-border-muted p-2.5"
       >
         <input
           className="input flex-1"
@@ -162,11 +171,12 @@ export function ChatPanel({ onActions, collapsed, onToggle }: Props) {
         />
         <button
           type="submit"
-          className="btn btn-submit"
+          className="btn btn-submit px-3"
           disabled={loading || !input.trim()}
           data-testid="chat-send"
+          title="Send"
         >
-          Send
+          <IconSend className="h-4 w-4" />
         </button>
       </form>
     </section>
@@ -190,15 +200,18 @@ function ActionConfirmations({ actions }: { actions: ChatActions }) {
             key={`t${i}`}
             data-testid="chat-trade-action"
             data-status={t.status}
-            className={`rounded border px-2 py-1 ${
+            className={`flex items-center gap-1.5 rounded-lg border px-2 py-1.5 font-medium ${
               ok
-                ? 'border-up/40 bg-up/10 text-up'
-                : 'border-down/40 bg-down/10 text-down'
+                ? 'border-up/40 bg-up/10 text-up-soft'
+                : 'border-down/40 bg-down/10 text-down-soft'
             }`}
           >
-            {ok ? '✓' : '✗'} {t.side.toUpperCase()} {t.quantity} {t.ticker}
-            {ok && t.price != null ? ` @ ${fmtMoney(t.price)}` : ''}
-            {!ok && t.error ? ` — ${t.error}` : ''}
+            <span aria-hidden>{ok ? '✓' : '✗'}</span>
+            <span className="tnum">
+              {t.side.toUpperCase()} {t.quantity} {t.ticker}
+              {ok && t.price != null ? ` @ ${fmtMoney(t.price)}` : ''}
+              {!ok && t.error ? ` — ${t.error}` : ''}
+            </span>
           </div>
         );
       })}
@@ -209,14 +222,17 @@ function ActionConfirmations({ actions }: { actions: ChatActions }) {
             key={`w${i}`}
             data-testid="chat-watchlist-action"
             data-status={c.status}
-            className={`rounded border px-2 py-1 ${
+            className={`flex items-center gap-1.5 rounded-lg border px-2 py-1.5 font-medium ${
               ok
-                ? 'border-primary/40 bg-primary/10 text-primary'
+                ? 'border-primary/40 bg-primary/10 text-primary-soft'
                 : 'border-text-dim/40 bg-elevated text-text-muted'
             }`}
           >
-            {ok ? '✓' : '•'} watchlist {c.action} {c.ticker}
-            {!ok && c.error ? ` — ${c.error}` : ''}
+            <span aria-hidden>{ok ? '✓' : '•'}</span>
+            <span>
+              watchlist {c.action} {c.ticker}
+              {!ok && c.error ? ` — ${c.error}` : ''}
+            </span>
           </div>
         );
       })}
@@ -227,7 +243,7 @@ function ActionConfirmations({ actions }: { actions: ChatActions }) {
 function Dot({ delay }: { delay: string }) {
   return (
     <span
-      className="inline-block h-1.5 w-1.5 animate-bounce rounded-full bg-text-muted"
+      className="inline-block h-1.5 w-1.5 animate-bounce rounded-full bg-secondary-soft"
       style={{ animationDelay: delay }}
     />
   );

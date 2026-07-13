@@ -3,6 +3,7 @@
 import {
   Area,
   AreaChart,
+  CartesianGrid,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -10,6 +11,7 @@ import {
 } from 'recharts';
 import { useMarketData } from '@/hooks/useMarketData';
 import { PriceCell } from './PriceCell';
+import { IconChart } from './ui/Icons';
 import { fmtPercent } from '@/lib/format';
 
 interface Props {
@@ -34,7 +36,7 @@ export function MainChart({ ticker }: Props) {
   }));
 
   const up = (tick?.change ?? 0) >= 0;
-  const stroke = up ? '#26a269' : '#e5484d';
+  const stroke = up ? '#3ecf8e' : '#ff6b70';
 
   return (
     <section
@@ -42,9 +44,10 @@ export function MainChart({ ticker }: Props) {
       data-testid="main-chart"
       data-ticker={ticker ?? ''}
     >
-      <div className="panel-header flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <span className="text-sm font-bold text-text-primary">
+      <div className="panel-header">
+        <IconChart className="h-3.5 w-3.5 text-accent/80" />
+        <div className="flex flex-1 items-center gap-3">
+          <span className="text-sm font-bold tracking-wide text-text-primary">
             {ticker ?? 'Select a ticker'}
           </span>
           {tick && (
@@ -55,21 +58,24 @@ export function MainChart({ ticker }: Props) {
                 className="text-base font-semibold"
               />
               <span
-                className={`tnum text-xs ${up ? 'text-up' : 'text-down'}`}
+                className={`tnum rounded px-1.5 py-0.5 text-2xs font-medium ${
+                  up ? 'bg-up/10 text-up-soft' : 'bg-down/10 text-down-soft'
+                }`}
               >
                 {fmtPercent(tick.change_percent)}
               </span>
             </>
           )}
         </div>
-        <span className="text-[10px] uppercase tracking-wider text-text-dim">
+        <span className="chip normal-case tracking-normal">
           Live · since page load
         </span>
       </div>
 
       <div className="min-h-0 flex-1 p-2">
         {data.length < 2 ? (
-          <div className="flex h-full items-center justify-center text-sm text-text-dim">
+          <div className="flex h-full flex-col items-center justify-center gap-2 text-sm text-text-dim">
+            <IconChart className="h-7 w-7 opacity-30" />
             {ticker
               ? 'Accumulating price data…'
               : 'Click a watchlist row to view its chart.'}
@@ -82,29 +88,39 @@ export function MainChart({ ticker }: Props) {
             >
               <defs>
                 <linearGradient id="chartFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor={stroke} stopOpacity={0.35} />
+                  <stop offset="0%" stopColor={stroke} stopOpacity={0.32} />
                   <stop offset="100%" stopColor={stroke} stopOpacity={0} />
                 </linearGradient>
               </defs>
+              <CartesianGrid
+                stroke="#212836"
+                strokeDasharray="2 4"
+                vertical={false}
+              />
               <XAxis
                 dataKey="label"
                 tick={{ fill: '#5c6773', fontSize: 10 }}
                 minTickGap={40}
                 stroke="#2a3140"
+                tickLine={false}
               />
               <YAxis
                 domain={['auto', 'auto']}
                 tick={{ fill: '#5c6773', fontSize: 10 }}
                 width={54}
                 stroke="#2a3140"
+                tickLine={false}
                 tickFormatter={(v: number) => v.toFixed(2)}
               />
               <Tooltip
+                cursor={{ stroke: '#3a4356', strokeDasharray: '3 3' }}
                 contentStyle={{
-                  background: '#161b26',
+                  background: 'rgba(20, 26, 36, 0.92)',
                   border: '1px solid #2a3140',
-                  borderRadius: 6,
+                  borderRadius: 8,
                   fontSize: 12,
+                  boxShadow: '0 12px 32px -12px rgba(0,0,0,0.8)',
+                  backdropFilter: 'blur(6px)',
                 }}
                 labelStyle={{ color: '#8b949e' }}
                 formatter={(v: number) => [`$${v.toFixed(2)}`, 'Price']}
@@ -113,7 +129,7 @@ export function MainChart({ ticker }: Props) {
                 type="monotone"
                 dataKey="price"
                 stroke={stroke}
-                strokeWidth={1.5}
+                strokeWidth={1.75}
                 fill="url(#chartFill)"
                 isAnimationActive={false}
                 dot={false}

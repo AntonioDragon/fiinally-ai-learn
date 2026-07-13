@@ -13,7 +13,9 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className="font-mono antialiased">{children}</body>
+      <body className="min-h-screen font-sans antialiased selection:bg-primary/30 selection:text-white">
+        {children}
+      </body>
     </html>
   );
 }

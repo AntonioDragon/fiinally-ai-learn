@@ -32,16 +32,16 @@ export function PriceCell({ price, testId, className = '' }: Props) {
 
   const flashClass =
     flash === 'up'
-      ? 'animate-flash-up'
+      ? 'animate-flash-up text-up-soft'
       : flash === 'down'
-        ? 'animate-flash-down'
+        ? 'animate-flash-down text-down-soft'
         : '';
 
   return (
     <span
       data-testid={testId}
       data-flash={flash ?? 'none'}
-      className={`tnum inline-block rounded px-1 ${flashClass} ${className}`}
+      className={`tnum inline-block rounded px-1 transition-colors duration-500 ${flashClass} ${className}`}
     >
       {fmtPrice(price)}
     </span>

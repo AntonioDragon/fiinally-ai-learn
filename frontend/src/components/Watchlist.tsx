@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useMarketData } from '@/hooks/useMarketData';
 import { PriceCell } from './PriceCell';
 import { Sparkline } from './Sparkline';
+import { IconWatchlist } from './ui/Icons';
 import { fmtPercent } from '@/lib/format';
 import type { WatchlistEntry } from '@/types';
 
@@ -45,17 +46,18 @@ export function Watchlist({
 
   return (
     <section className="panel flex min-h-0 flex-col" data-testid="watchlist">
-      <div className="panel-header flex items-center justify-between">
-        <span>Watchlist</span>
-        <span className="text-text-dim">{entries.length}</span>
+      <div className="panel-header">
+        <IconWatchlist className="h-3.5 w-3.5 text-primary/80" />
+        <span className="panel-title flex-1">Watchlist</span>
+        <span className="chip tnum">{entries.length}</span>
       </div>
 
       <form
         onSubmit={handleAdd}
-        className="flex items-center gap-1.5 border-b border-border-muted px-2 py-1.5"
+        className="flex items-center gap-1.5 border-b border-border-muted px-2 py-2"
       >
         <input
-          className="input flex-1 uppercase"
+          className="input flex-1 uppercase tracking-wide"
           placeholder="Add ticker"
           value={newTicker}
           maxLength={8}
@@ -72,20 +74,23 @@ export function Watchlist({
         </button>
       </form>
       {err && (
-        <div className="px-2 py-1 text-xs text-down" data-testid="watchlist-error">
+        <div
+          className="border-b border-down/20 bg-down/10 px-3 py-1.5 text-xs text-down-soft"
+          data-testid="watchlist-error"
+        >
           {err}
         </div>
       )}
 
       <div className="min-h-0 flex-1 overflow-y-auto">
         <table className="w-full text-sm">
-          <thead className="sticky top-0 bg-panel text-[10px] uppercase tracking-wider text-text-dim">
+          <thead className="sticky top-0 z-10 bg-panel/95 text-[10px] uppercase tracking-[0.12em] text-text-dim backdrop-blur">
             <tr className="border-b border-border-muted">
-              <th className="px-2 py-1 text-left">Ticker</th>
-              <th className="px-2 py-1 text-right">Price</th>
-              <th className="px-2 py-1 text-right">Chg%</th>
-              <th className="px-2 py-1 text-center">Trend</th>
-              <th className="px-1 py-1" />
+              <th className="px-2.5 py-1.5 text-left font-semibold">Ticker</th>
+              <th className="px-2 py-1.5 text-right font-semibold">Price</th>
+              <th className="px-2 py-1.5 text-right font-semibold">Chg%</th>
+              <th className="px-2 py-1.5 text-center font-semibold">Trend</th>
+              <th className="px-1 py-1.5" />
             </tr>
           </thead>
           <tbody>
@@ -102,41 +107,40 @@ export function Watchlist({
                   data-ticker={entry.ticker}
                   data-selected={isSel}
                   onClick={() => onSelect(entry.ticker)}
-                  className={`cursor-pointer border-b border-border-muted/50 transition-colors hover:bg-elevated ${
-                    isSel ? 'bg-elevated ring-1 ring-inset ring-primary/50' : ''
+                  className={`group cursor-pointer border-b border-border-muted/40 transition-colors hover:bg-elevated/70 ${
+                    isSel
+                      ? 'bg-primary/10 shadow-[inset_2px_0_0_0_theme(colors.primary)]'
+                      : ''
                   }`}
                 >
-                  <td className="px-2 py-1 font-semibold text-text-primary">
+                  <td className="px-2.5 py-1.5 font-semibold tracking-wide text-text-primary">
                     {entry.ticker}
                   </td>
-                  <td className="px-2 py-1 text-right">
-                    <PriceCell
-                      price={price}
-                      testId={`price-${entry.ticker}`}
-                    />
+                  <td className="px-2 py-1.5 text-right">
+                    <PriceCell price={price} testId={`price-${entry.ticker}`} />
                   </td>
                   <td
-                    className={`tnum px-2 py-1 text-right ${
+                    className={`tnum px-2 py-1.5 text-right font-medium ${
                       changePct == null
                         ? 'text-text-muted'
                         : changePct >= 0
-                          ? 'text-up'
-                          : 'text-down'
+                          ? 'text-up-soft'
+                          : 'text-down-soft'
                     }`}
                     data-testid={`change-${entry.ticker}`}
                   >
                     {fmtPercent(changePct)}
                   </td>
-                  <td className="px-2 py-1">
+                  <td className="px-2 py-1.5">
                     <div className="flex justify-center">
                       <Sparkline data={sparklines[entry.ticker] ?? []} />
                     </div>
                   </td>
-                  <td className="px-1 py-1 text-right">
+                  <td className="px-1 py-1.5 text-right">
                     <button
                       title={`Remove ${entry.ticker}`}
                       data-testid={`watchlist-remove-${entry.ticker}`}
-                      className="px-1 text-text-dim hover:text-down"
+                      className="rounded px-1.5 text-base leading-none text-text-dim opacity-40 transition hover:bg-down/15 hover:text-down-soft group-hover:opacity-100"
                       onClick={(e) => {
                         e.stopPropagation();
                         onRemove(entry.ticker);
@@ -152,7 +156,7 @@ export function Watchlist({
               <tr>
                 <td
                   colSpan={5}
-                  className="px-2 py-6 text-center text-text-dim"
+                  className="px-2 py-8 text-center text-sm text-text-dim"
                 >
                   No tickers. Add one above.
                 </td>

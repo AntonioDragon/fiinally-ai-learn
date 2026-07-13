@@ -4,6 +4,12 @@
 
 :root {
   color-scheme: dark;
+  /* Self-hosted system stacks — no network fonts, so the static export stays
+     fully offline-capable. Mono for numbers/data, sans for labels/prose. */
+  --font-mono: 'SFMono-Regular', 'JetBrains Mono', 'Menlo', 'Consolas',
+    'Liberation Mono', monospace;
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', 'Roboto',
+    'Helvetica Neue', sans-serif;
 }
 
 html,
@@ -13,7 +19,12 @@ body {
 
 body {
   @apply bg-base text-text-primary;
-  font-feature-settings: 'tnum' 1, 'zero' 1;
+  font-feature-settings: 'tnum' 1, 'zero' 1, 'cv01' 1, 'ss01' 1;
+  /* Ambient brand glow behind the whole terminal. */
+  background-image: theme('backgroundImage.app-radial');
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 /* Thin terminal scrollbars */
@@ -25,37 +36,117 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #2a3140;
-  border-radius: 4px;
+  background: linear-gradient(180deg, #2f3849, #262d3b);
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #3a4150;
+  background: linear-gradient(180deg, #3d4658, #333b4b);
+  background-clip: padding-box;
+}
+
+/* Accent focus ring for keyboard users */
+:focus-visible {
+  outline: 2px solid rgba(32, 157, 215, 0.7);
+  outline-offset: 1px;
 }
 
 @layer components {
+  /* ---- Surfaces ---------------------------------------------------------- */
   .panel {
-    @apply bg-panel border border-border rounded-md;
+    @apply relative rounded-lg border border-border bg-panel bg-panel-sheen
+           shadow-panel transition-shadow duration-200;
+  }
+  .panel:hover {
+    @apply shadow-panel-hover;
   }
   .panel-header {
-    @apply px-3 py-2 text-xs font-semibold uppercase tracking-wider text-text-muted border-b border-border-muted;
+    @apply flex items-center gap-2 border-b border-border-muted px-3 py-2
+           text-2xs font-semibold uppercase tracking-[0.14em] text-text-muted;
   }
+  .panel-header .panel-title {
+    @apply text-text-muted;
+  }
+  /* Frosted glass for the header + chat rails */
+  .glass {
+    @apply border border-border bg-panel-glass shadow-panel;
+    backdrop-filter: blur(14px) saturate(1.2);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  }
+
+  /* ---- Numerics ---------------------------------------------------------- */
   .tnum {
     font-variant-numeric: tabular-nums;
+    font-family: var(--font-mono);
   }
+
+  /* ---- Buttons ----------------------------------------------------------- */
   .btn {
-    @apply px-3 py-1.5 rounded text-sm font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed;
+    @apply inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5
+           text-sm font-semibold tracking-wide transition-all duration-150
+           active:translate-y-px active:scale-[0.98]
+           disabled:pointer-events-none disabled:opacity-40;
   }
   .btn-buy {
-    @apply bg-up/90 hover:bg-up text-white;
+    @apply bg-up/85 text-white shadow-inner-hi hover:bg-up hover:shadow-glow-up;
   }
   .btn-sell {
-    @apply bg-down/90 hover:bg-down text-white;
+    @apply bg-down/85 text-white shadow-inner-hi hover:bg-down hover:shadow-glow-down;
   }
   .btn-submit {
-    @apply bg-secondary hover:bg-secondary/80 text-white;
+    @apply bg-secondary text-white shadow-inner-hi hover:bg-secondary-soft
+           hover:shadow-[0_0_16px_-4px_rgba(117,57,145,0.7)];
   }
+  .btn-ghost {
+    @apply text-text-dim hover:bg-elevated hover:text-text-primary;
+  }
+
+  /* ---- Inputs ------------------------------------------------------------ */
   .input {
-    @apply bg-elevated border border-border rounded px-2 py-1.5 text-sm text-text-primary
-           placeholder:text-text-dim focus:outline-none focus:border-primary;
+    @apply rounded-md border border-border bg-base-alt/80 px-2.5 py-1.5 text-sm
+           text-text-primary shadow-[inset_0_1px_2px_rgba(0,0,0,0.35)]
+           transition-colors duration-150 placeholder:text-text-dim
+           focus:border-primary focus:outline-none
+           focus:ring-2 focus:ring-primary/35;
+  }
+
+  /* ---- Chips / labels ---------------------------------------------------- */
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full border border-border-muted
+           bg-elevated/60 px-2 py-0.5 text-2xs font-medium text-text-muted;
+  }
+
+  /* ---- Skeleton shimmer -------------------------------------------------- */
+  .skeleton {
+    @apply relative overflow-hidden rounded bg-elevated/70;
+  }
+  .skeleton::after {
+    content: '';
+    @apply absolute inset-0 bg-shimmer;
+    animation: shimmer 1.6s ease-in-out infinite;
+    transform: translateX(-100%);
+  }
+}
+
+@layer utilities {
+  .text-gradient {
+    @apply bg-brand-gradient bg-clip-text text-transparent;
+  }
+  /* subtle top-highlight hairline used on raised surfaces */
+  .hairline-top {
+    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+  }
+}
+
+/* Honor reduced-motion: kill decorative animation, keep layout intact. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
   }
 }
