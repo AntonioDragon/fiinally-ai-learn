@@ -1,0 +1,37 @@
+# Keep the build context small and reproducible.
+
+# VCS / CI
+.git
+.github
+.gitignore
+
+# Node / frontend build artifacts (rebuilt inside the image)
+**/node_modules
+frontend/.next
+frontend/out
+
+# Python caches & local virtualenvs (deps come from uv.lock)
+**/__pycache__
+**/*.py[cod]
+**/.venv
+backend/.pytest_cache
+backend/.ruff_cache
+
+# Runtime SQLite data (lives on the volume, never baked into the image)
+db/*.db
+db/*.db-wal
+db/*.db-shm
+
+# E2E tests / browser deps stay out of the production image
+test
+
+# Editor / OS cruft
+.vscode
+.idea
+.DS_Store
+
+# Docs & scripts not needed at build time
+planning
+scripts
+*.md
+!backend/README.md
