@@ -1,0 +1,61 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  @apply bg-base text-text-primary;
+  font-feature-settings: 'tnum' 1, 'zero' 1;
+}
+
+/* Thin terminal scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #2a3140;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #3a4150;
+}
+
+@layer components {
+  .panel {
+    @apply bg-panel border border-border rounded-md;
+  }
+  .panel-header {
+    @apply px-3 py-2 text-xs font-semibold uppercase tracking-wider text-text-muted border-b border-border-muted;
+  }
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+  .btn {
+    @apply px-3 py-1.5 rounded text-sm font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed;
+  }
+  .btn-buy {
+    @apply bg-up/90 hover:bg-up text-white;
+  }
+  .btn-sell {
+    @apply bg-down/90 hover:bg-down text-white;
+  }
+  .btn-submit {
+    @apply bg-secondary hover:bg-secondary/80 text-white;
+  }
+  .input {
+    @apply bg-elevated border border-border rounded px-2 py-1.5 text-sm text-text-primary
+           placeholder:text-text-dim focus:outline-none focus:border-primary;
+  }
+}
